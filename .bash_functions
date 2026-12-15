@@ -98,27 +98,32 @@ function git-branch {
   fi
 
   # Check if the current git directory has uncommitted changes.
+  # Color codes are wrapped in readline non-printing markers (\001 ... \002)
+  # so the prompt width is counted correctly.
   if [[ -n $(git status --porcelain --ignore-submodules 2> /dev/null) ]]; then
-    printf "$git_branch $(tput setaf 1)[+]$(tput setaf 7)"
+    printf '%s %s[+]%s' "$git_branch" $'\001\e[31m\002' $'\001\e[0m\002'
   else
-    printf "$git_branch"
+    printf '%s' "$git_branch"
   fi
 
 }
 
 # Get the current virtual env name
 function get-virtualenv {
-  local venv
+  local venv label
   if [[ ! -z "$VIRTUAL_ENV" || ! -z "$CONDA_DEFAULT_ENV" ]]; then
     if [[ ! -z "$VIRTUAL_ENV" ]]; then
-      venv="$(tput setaf 4)(venv)$(tput setaf 7)"
+      label="(venv)"
     else
-      venv="$(tput setaf 4)(conda:$CONDA_DEFAULT_ENV)$(tput setaf 7)"
+      label="(conda:$CONDA_DEFAULT_ENV)"
     fi
+    # Color codes are wrapped in readline non-printing markers (\001 ... \002)
+    # so the prompt width is counted correctly.
+    venv=$'\001\e[34m\002'"$label"$'\001\e[0m\002'
   else
     venv=""
   fi
-  printf "$venv "
+  printf '%s' "$venv "
 }
 
 function prefix-css {
